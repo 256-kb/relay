@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark" data-accent="mono">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Relay — Chat IA BYOK</title>
+  <meta name="description" content="Client de chat IA sobre, privé et sans couleur par défaut : connectez votre source API et votre clé, puis discutez." />
+  <meta name="theme-color" content="#0e0e10" id="meta-theme-color" />
+
+  <!-- iOS / PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Relay" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Historique des conversations">
+      <div class="sidebar-header">
+        <div class="brand">
+          <img src="./icons/icon.svg" alt="" class="brand-icon" width="22" height="22" />
+          <span class="brand-name">Relay</span>
+        </div>
+        <button id="sidebar-collapse-btn" type="button" class="btn-icon" title="Réduire la barre latérale" aria-label="Réduire la barre latérale">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-new-wrap">
+        <button id="new-chat-btn" type="button" class="btn-new-chat">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Nouvelle discussion</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Historique</div>
+      <nav id="conversation-list" class="conversation-list" aria-label="Liste des conversations"></nav>
+
+      <div class="sidebar-footer">
+        <button id="sidebar-settings-btn" type="button" class="sidebar-settings-btn" title="Paramètres &amp; Apparence">
+          <span id="config-status-dot" class="status-dot" aria-hidden="true"></span>
+          <span class="sidebar-settings-meta">
+            <span id="config-pill-model" class="sidebar-settings-model">Non configuré</span>
+            <span id="config-pill-host" class="sidebar-settings-host">Source &amp; clé API</span>
+          </span>
+          <svg class="sidebar-settings-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <main id="main-column" class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle-btn" type="button" class="btn-icon sidebar-toggle-btn" aria-label="Ouvrir la barre latérale" title="Barre latérale">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+          </button>
+
+          <button id="active-model-btn" type="button" class="model-selector-btn" title="Changer de modèle ou de source API">
+            <span id="topbar-status-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="topbar-model-label" class="model-selector-name">Configurer l'API</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="install-pwa-btn" type="button" class="btn btn-secondary btn-sm hidden" title="Installer l'application">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Installer</span>
+          </button>
+          <button id="topbar-new-chat-btn" type="button" class="btn-icon" title="Nouvelle discussion" aria-label="Nouvelle discussion">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+          <button id="open-settings-btn" type="button" class="btn-icon" title="Réglages" aria-label="Réglages">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body (centers empty chat + composer cleanly) -->
+      <div id="workspace-body" class="workspace-body">
+        <section id="chat-scroll" class="chat-scroll" aria-live="polite">
+          <div id="empty-state" class="empty-state">
+            <!-- Quick Setup Card (when unconfigured) -->
+            <div id="quick-setup-card" class="setup-card">
+              <div class="setup-header">
+                <img src="./icons/icon.svg" alt="Relay" class="setup-logo" width="34" height="34" />
+                <div>
+                  <h2 class="setup-title">Connecter une source IA</h2>
+                  <p class="setup-subtitle">Renseignez l'URL compatible OpenAI et votre clé API. Tout reste stocké localement sur votre appareil.</p>
+                </div>
+              </div>
+
+              <form id="quick-setup-form" class="setup-form" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="qs-base-url">Source / URL de base</label>
+                  <div class="preset-chips" data-target="qs">
+                    <button type="button" class="chip" data-preset="openrouter">OpenRouter</button>
+                    <button type="button" class="chip" data-preset="openai">OpenAI</button>
+                    <button type="button" class="chip" data-preset="ollama">Ollama</button>
+                    <button type="button" class="chip" data-preset="lmstudio">LM Studio</button>
+                    <button type="button" class="chip" data-preset="custom">Personnalisé</button>
+                  </div>
+                  <input id="qs-base-url" type="url" class="input" placeholder="https://api.exemple.com/v1" autocomplete="off" spellcheck="false" required />
+                  <div id="qs-endpoint-preview" class="endpoint-preview"></div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="qs-api-key">Clé API <span class="label-hint">(optionnelle en local)</span></label>
+                  <div class="input-with-action">
+                    <input id="qs-api-key" type="password" class="input" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+                    <button id="qs-toggle-key" type="button" class="input-action-btn" aria-label="Afficher ou masquer la clé">Afficher</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="qs-model">Modèle</label>
+                  <div class="model-row">
+                    <input id="qs-model" type="text" class="input" placeholder="ex: llama-3.3-70b ou deepseek-r1" autocomplete="off" spellcheck="false" required />
+                    <button id="qs-fetch-models-btn" type="button" class="btn btn-secondary">Charger</button>
+                  </div>
+                  <select id="qs-model-picker" class="input select-input hidden" aria-label="Modèles détectés"></select>
+                </div>
+
+                <div id="qs-status" class="inline-status hidden" role="status"></div>
+
+                <div class="setup-actions">
+                  <button id="qs-save-btn" type="submit" class="btn btn-primary btn-block">Enregistrer et discuter</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Ready State (centered greeting when configured) -->
+            <div id="ready-state" class="ready-state hidden">
+              <h1 id="welcome-heading" class="ready-title">Comment puis-je vous aider ?</h1>
+              <p class="ready-desc">
+                <span id="ready-model-name"></span>
+                <span class="ready-sep">·</span>
+                <span id="ready-host-name"></span>
+              </p>
+            </div>
+          </div>
+
+          <div id="messages-container" class="messages-container hidden"></div>
+        </section>
+
+        <!-- Floating Composer -->
+        <footer id="composer-wrap" class="composer-wrap">
+          <form id="composer-form" class="composer-form">
+            <div class="composer-box">
+              <div id="attachment-list" class="attachment-list hidden"></div>
+              <textarea
+                id="prompt-input"
+                class="prompt-input"
+                rows="1"
+                placeholder="Envoyer un message…"
+                aria-label="Votre message"
+              ></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-tools-left">
+                  <input id="file-input" type="file" multiple class="hidden" accept=".txt,.md,.json,.js,.ts,.py,.html,.css,.csv,.xml,.yaml,.yml,.sh,.log,image/*" />
+                  <button id="attach-file-btn" type="button" class="btn-attach" title="Joindre un fichier ou une image" aria-label="Joindre un fichier">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                  </button>
+                </div>
+                <div class="composer-buttons">
+                  <button id="send-btn" type="submit" class="btn-send" title="Envoyer le message" aria-label="Envoyer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="19" x2="12" y2="5"></line>
+                      <polyline points="5 12 12 5 19 12"></polyline>
+                    </svg>
+                  </button>
+                  <button id="stop-btn" type="button" class="btn-stop hidden" title="Arrêter la génération" aria-label="Arrêter">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="privacy-note">Clé stockée localement • Envoi direct vers votre source API</p>
+          </form>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">Réglages</h2>
+        <button id="close-settings-btn" type="button" class="btn-icon" aria-label="Fermer les réglages">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="settings-form" class="modal-body" novalidate>
+        <!-- Section: Source & API -->
+        <div class="settings-section">
+          <div class="settings-section-title">Source &amp; API</div>
+
+          <div class="field-group">
+            <label class="field-label" for="cfg-base-url">URL de base</label>
+            <div class="preset-chips" data-target="cfg">
+              <button type="button" class="chip" data-preset="openrouter">OpenRouter</button>
+              <button type="button" class="chip" data-preset="openai">OpenAI</button>
+              <button type="button" class="chip" data-preset="ollama">Ollama</button>
+              <button type="button" class="chip" data-preset="lmstudio">LM Studio</button>
+              <button type="button" class="chip" data-preset="custom">Personnalisé</button>
+            </div>
+            <input id="cfg-base-url" type="url" class="input" placeholder="https://api.exemple.com/v1" autocomplete="off" spellcheck="false" required />
+            <div id="cfg-endpoint-preview" class="endpoint-preview"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cfg-api-key">Clé API <span class="label-hint">(optionnelle en local)</span></label>
+            <div class="input-with-action">
+              <input id="cfg-api-key" type="password" class="input" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+              <button id="cfg-toggle-key" type="button" class="input-action-btn" aria-label="Afficher ou masquer la clé">Afficher</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cfg-model">Modèle</label>
+            <div class="model-row">
+              <input id="cfg-model" type="text" class="input" placeholder="ex: custom-uncensored-70b" autocomplete="off" spellcheck="false" required />
+              <button id="cfg-fetch-models-btn" type="button" class="btn btn-secondary">Charger</button>
+            </div>
+            <select id="cfg-model-picker" class="input select-input hidden" aria-label="Liste des modèles disponibles"></select>
+          </div>
+        </div>
+
+        <!-- Section: Apparence -->
+        <div class="settings-section">
+          <div class="settings-section-title">Apparence</div>
+
+          <div class="field-group">
+            <span class="field-label">Thème</span>
+            <div id="theme-segmented" class="segmented-control" role="group" aria-label="Choix du thème">
+              <button type="button" class="seg-btn" data-theme-choice="system">Système</button>
+              <button type="button" class="seg-btn" data-theme-choice="dark">Sombre</button>
+              <button type="button" class="seg-btn" data-theme-choice="light">Clair</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Couleur d'accent</span>
+            <div id="accent-picker" class="accent-picker" role="group" aria-label="Choix de la couleur d'accent">
+              <button type="button" class="accent-swatch" data-accent-choice="mono" title="Sans couleur (monochrome)">
+                <span class="swatch-dot swatch-mono"></span>
+                <span>Sans couleur</span>
+              </button>
+              <button type="button" class="accent-swatch" data-accent-choice="slate" title="Ardoise">
+                <span class="swatch-dot swatch-slate"></span>
+                <span>Ardoise</span>
+              </button>
+              <button type="button" class="accent-swatch" data-accent-choice="emerald" title="Émeraude">
+                <span class="swatch-dot swatch-emerald"></span>
+                <span>Émeraude</span>
+              </button>
+              <button type="button" class="accent-swatch" data-accent-choice="amber" title="Ambre">
+                <span class="swatch-dot swatch-amber"></span>
+                <span>Ambre</span>
+              </button>
+              <button type="button" class="accent-swatch" data-accent-choice="coral" title="Corail">
+                <span class="swatch-dot swatch-coral"></span>
+                <span>Corail</span>
+              </button>
+              <label class="accent-swatch accent-custom-label" data-accent-choice="custom" title="Couleur personnalisée">
+                <input id="cfg-custom-color" type="color" value="#6b7280" class="color-input-native" aria-label="Couleur personnalisée" />
+                <span>Personnalisée</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Advanced -->
+        <details class="advanced-details">
+          <summary class="advanced-summary">Paramètres avancés</summary>
+          <div class="advanced-content">
+            <div class="field-group">
+              <label class="field-label" for="cfg-system-prompt">Prompt système</label>
+              <textarea id="cfg-system-prompt" class="input textarea-input" rows="3" placeholder="Ex : Réponds de façon directe et concise en français."></textarea>
+            </div>
+
+            <div class="advanced-grid">
+              <div class="field-group">
+                <div class="range-header">
+                  <label class="field-label" for="cfg-temperature">Température</label>
+                  <span id="cfg-temp-val" class="range-val">0.7</span>
+                </div>
+                <input id="cfg-temperature" type="range" class="range-input" min="0" max="2" step="0.1" value="0.7" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-max-tokens">Max tokens <span class="label-hint">(optionnel)</span></label>
+                <input id="cfg-max-tokens" type="number" class="input" min="1" max="128000" placeholder="Auto" />
+              </div>
+            </div>
+
+            <label class="checkbox-row" for="cfg-stream">
+              <input id="cfg-stream" type="checkbox" checked />
+              <span>Activer le streaming en temps réel (SSE)</span>
+            </label>
+          </div>
+        </details>
+
+        <div id="cfg-test-status" class="inline-status hidden" role="status"></div>
+
+        <div class="modal-actions-row">
+          <button id="cfg-test-btn" type="button" class="btn btn-secondary">Tester la connexion</button>
+          <button id="cfg-save-btn" type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+
+        <div class="data-actions">
+          <span class="data-label">Données locales</span>
+          <div class="data-buttons">
+            <button id="export-chat-btn" type="button" class="btn btn-ghost btn-sm">Exporter (.md)</button>
+            <button id="clear-all-btn" type="button" class="btn btn-ghost btn-sm">Effacer l'historique</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
